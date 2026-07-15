@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="A premium, highly interactive Todo application with LocalStorage persistence, categorisation, search, filters, and glassmorphism styling.">
+  <title>Aura Tasks - Premium Todo App</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="background-decor">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <main class="app-container">
+    <!-- Header with statistics -->
+    <header class="app-header">
+      <div class="header-main">
+        <div>
+          <h1>Aura Tasks</h1>
+          <p class="subtitle">Organise your thoughts, elevate your productivity</p>
+        </div>
+        <div class="datetime-display" id="datetimeDisplay">
+          <span class="time">12:00 PM</span>
+          <span class="date">Mon, 13 Jul</span>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-info">
+          <div class="stat-item">
+            <span class="stat-value" id="statsCompleted">0</span>
+            <span class="stat-label">Done</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value" id="statsPending">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value" id="statsTotal">0</span>
+            <span class="stat-label">Total</span>
+          </div>
+        </div>
+        <div class="progress-container">
+          <div class="progress-header">
+            <span>Overall Progress</span>
+            <span id="progressPercentage">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Create Task Section -->
+    <section class="task-form-section">
+      <form id="taskForm" class="task-form">
+        <div class="form-row-main">
+          <input type="text" id="taskInput" placeholder="Add a new task..." required autocomplete="off">
+          <button type="submit" class="btn-submit" aria-label="Add task">
+            <i data-lucide="plus"></i>
+            <span>Add Task</span>
+          </button>
+        </div>
+
+        <div class="form-row-details">
+          <div class="form-group">
+            <label for="taskCategory"><i data-lucide="tag"></i> Category</label>
+            <select id="taskCategory">
+              <option value="Work">💼 Work</option>
+              <option value="Personal">👤 Personal</option>
+              <option value="Shopping">🛒 Shopping</option>
+              <option value="Health">❤️ Health & Fitness</option>
+              <option value="Finance">💰 Finance</option>
+              <option value="Custom">+ Add Custom...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskPriority"><i data-lucide="alert-circle"></i> Priority</label>
+            <select id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDueDate"><i data-lucide="calendar"></i> Due Date</label>
+            <input type="date" id="taskDueDate">
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Modal for Custom Category -->
+    <div id="customCategoryModal" class="modal">
+      <div class="modal-content">
+        <h3>Create Custom Category</h3>
+        <input type="text" id="customCategoryInput" placeholder="Category name..." autocomplete="off">
+        <div class="modal-emoji-picker">
+          <label>Choose Icon/Emoji:</label>
+          <div class="emoji-grid">
+            <button type="button" class="emoji-btn active" data-emoji="📝">📝</button>
+            <button type="button" class="emoji-btn" data-emoji="💡">💡</button>
+            <button type="button" class="emoji-btn" data-emoji="🛠️">🛠️</button>
+            <button type="button" class="emoji-btn" data-emoji="🎓">🎓</button>
+            <button type="button" class="emoji-btn" data-emoji="✈️">✈️</button>
+            <button type="button" class="emoji-btn" data-emoji="🎮">🎮</button>
+            <button type="button" class="emoji-btn" data-emoji="🍿">🍿</button>
+            <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelCategory">Cancel</button>
+          <button type="button" class="btn-primary" id="btnSaveCategory">Add Category</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filters Section -->
+    <section class="filters-section">
+      <div class="search-bar">
+        <i data-lucide="search"></i>
+        <input type="text" id="searchInput" placeholder="Search tasks by name or description..." autocomplete="off">
+        <button id="clearSearch" class="btn-clear-search" style="display: none;" type="button">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="filter-controls">
+        <!-- Status Filters -->
+        <div class="filter-group">
+          <div class="filter-tabs" id="statusFilters">
+            <button class="tab-btn active" data-status="all">All</button>
+            <button class="tab-btn" data-status="active">Active</button>
+            <button class="tab-btn" data-status="completed">Completed</button>
+          </div>
+        </div>
+
+        <!-- Dropdown Filters -->
+        <div class="dropdown-filters">
+          <select id="filterCategory" class="filter-select">
+            <option value="all">All Categories</option>
+            <!-- Dynamic Categories injected here -->
+          </select>
+
+          <select id="filterPriority" class="filter-select">
+            <option value="all">All Priorities</option>
+            <option value="low">Low Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="high">High Priority</option>
+          </select>
+
+          <select id="sortBy" class="filter-select">
+            <option value="createdAt-desc" selected>Newest First</option>
+            <option value="createdAt-asc">Oldest First</option>
+            <option value="dueDate-asc">Due Date (Soonest)</option>
+            <option value="priority-desc">Priority (High to Low)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Task List Area -->
+    <section class="task-list-section">
+      <div class="list-header">
+        <h2 id="listTitle">Your Tasks</h2>
+        <div class="list-actions">
+          <button id="btnClearCompleted" class="btn-text-danger" title="Clear all completed tasks">
+            <i data-lucide="trash-2"></i> Clear Completed
+          </button>
+        </div>
+      </div>
+
+      <div class="todo-list-wrapper">
+        <ul id="todoList" class="todo-list">
+          <!-- Tasks dynamically generated here -->
+        </ul>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon-wrap">
+            <i data-lucide="check-circle-2"></i>
+          </div>
+          <h3>All caught up!</h3>
+          <p>No tasks found. Create a new task or modify your filters to see more.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Aura Tasks &copy; 2026. Made with ❤️ using Vanilla HTML, CSS & JS.</p>
+  </footer>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+
+</html>
